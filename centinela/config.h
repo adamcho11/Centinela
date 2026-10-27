@@ -12,9 +12,9 @@
 // Version
 // ---------------------------------------------------------------------------
 #define CENTINELA_VERSION_MAJOR 0
-#define CENTINELA_VERSION_MINOR 3
+#define CENTINELA_VERSION_MINOR 4
 #define CENTINELA_VERSION_PATCH 0
-#define CENTINELA_VERSION_STRING "0.3.0"
+#define CENTINELA_VERSION_STRING "0.4.0"
 
 // ---------------------------------------------------------------------------
 // Hardware
@@ -52,6 +52,8 @@
 #define MIN_PASSWORD_LENGTH 12
 #define MAX_PASSWORD_LENGTH 64
 #define OTA_MIN_PASSWORD_LENGTH 16
+#define AUTH_SALT_BYTES 8
+#define SESSION_TOKEN_BYTES 16
 
 // ---------------------------------------------------------------------------
 // Registro de logs

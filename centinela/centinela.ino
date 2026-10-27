@@ -5,6 +5,7 @@
 */
 
 #include "config.h"
+#include "core/auth_manager.h"
 #include "core/camera_manager.h"
 #include "core/config_manager.h"
 #include "core/log_manager.h"
@@ -56,7 +57,11 @@ void setup() {
     sysLogError("No se pudo inicializar la camara");
   }
 
+  // Fase 3: autenticacion y sesiones.
+  initAuthManager();
+
   sysLogInfo("Fase 2: hardware base listo");
+  sysLogInfo("Fase 3: autenticacion y sesiones lista");
 }
 
 void loop() {

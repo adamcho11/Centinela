@@ -12,9 +12,9 @@
 // Version
 // ---------------------------------------------------------------------------
 #define CENTINELA_VERSION_MAJOR 0
-#define CENTINELA_VERSION_MINOR 2
+#define CENTINELA_VERSION_MINOR 3
 #define CENTINELA_VERSION_PATCH 0
-#define CENTINELA_VERSION_STRING "0.2.0"
+#define CENTINELA_VERSION_STRING "0.3.0"
 
 // ---------------------------------------------------------------------------
 // Hardware
@@ -61,6 +61,7 @@
 // ---------------------------------------------------------------------------
 // Video y streaming
 // ---------------------------------------------------------------------------
+#define CAMERA_XCLK_HZ 10000000         // 10 MHz
 #define MAX_FRAME_SIZE (256UL * 1024UL) // 256 KB
 #define MAX_STREAM_CLIENTS 4
 #define STREAM_PORT 81

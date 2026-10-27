@@ -5,9 +5,12 @@
 */
 
 #include "config.h"
+#include "core/camera_manager.h"
 #include "core/config_manager.h"
 #include "core/log_manager.h"
+#include "core/sd_manager.h"
 #include "core/system_core.h"
+#include "core/wifi_manager.h"
 #include "version.h"
 
 static DeviceConfig deviceConfig;
@@ -39,11 +42,27 @@ void setup() {
   sysLogf(LogLevel::INFO, "Contrasena por defecto: %s", defaultPass);
 
   sysLogInfo("Fase 1: base del firmware lista");
+
+  // Fase 2: inicializar hardware base.
+  if (!initSD()) {
+    sysLogError("Tarjeta SD no disponible; la grabacion no funcionara");
+  }
+
+  if (!initWiFi()) {
+    sysLogError("No se pudo inicializar Wi-Fi");
+  }
+
+  if (!initCamera(deviceConfig.frameSize, deviceConfig.quality)) {
+    sysLogError("No se pudo inicializar la camara");
+  }
+
+  sysLogInfo("Fase 2: hardware base listo");
 }
 
 void loop() {
   feedWatchdog();
+  loopWiFi();
 
-  // Fases posteriores añadiran aqui: WiFi, cámara, streaming, grabación, web.
+  // Fases posteriores añadiran: streaming, grabacion, servidor web.
   delay(100);
 }

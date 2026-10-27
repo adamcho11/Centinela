@@ -23,6 +23,9 @@ void initAuthManager();
 // Indica si el login esta bloqueado por intentos fallidos.
 bool isLoginLockedOut();
 
+// Indica si la contrasena por defecto sigue activa.
+bool isDefaultPasswordActive();
+
 // Autentica un usuario. Si el hash no esta configurado, usa la contrasena
 // por defecto (centinela-<ultimos 4 hex de MAC>).
 bool authenticate(const char *user, const char *pass);

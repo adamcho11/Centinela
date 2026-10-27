@@ -19,6 +19,22 @@ struct LoginLockout {
 
 static LoginLockout lockout = {0, 0};
 
+static bool constantTimeEquals(const char *a, const char *b) {
+  if (a == nullptr || b == nullptr) {
+    return false;
+  }
+  size_t lenA = strlen(a);
+  size_t lenB = strlen(b);
+  if (lenA != lenB) {
+    return false;
+  }
+  uint8_t diff = 0;
+  for (size_t i = 0; i < lenA; ++i) {
+    diff |= static_cast<uint8_t>(a[i] ^ b[i]);
+  }
+  return diff == 0;
+}
+
 static void bytesToHex(const uint8_t *in, size_t len, char *out,
                        size_t outLen) {
   if (outLen < (len * 2) + 1) {
@@ -97,6 +113,14 @@ bool isPasswordValid(const char *pass) {
   return len >= MIN_PASSWORD_LENGTH && len <= MAX_PASSWORD_LENGTH;
 }
 
+bool isDefaultPasswordActive() {
+  DeviceConfig config;
+  if (!loadConfig(config)) {
+    return true;
+  }
+  return config.loginHash[0] == '\0' || config.loginSalt[0] == '\0';
+}
+
 bool checkPassword(const char *pass) {
   if (pass == nullptr) {
     return false;
@@ -107,10 +131,10 @@ bool checkPassword(const char *pass) {
     return false;
   }
 
-  if (config.loginHash[0] == '\0' || config.loginSalt[0] == '\0') {
+  if (isDefaultPasswordActive()) {
     char defaultPass[32];
     getDefaultPassword(defaultPass, sizeof(defaultPass));
-    return strcmp(pass, defaultPass) == 0;
+    return constantTimeEquals(pass, defaultPass);
   }
 
   char payload[128];
@@ -121,7 +145,7 @@ bool checkPassword(const char *pass) {
     return false;
   }
 
-  return strcasecmp(hash, config.loginHash) == 0;
+  return constantTimeEquals(hash, config.loginHash);
 }
 
 bool authenticate(const char *user, const char *pass) {
@@ -212,8 +236,8 @@ bool createSession(char *tokenOut, size_t tokenLen, char *csrfOut,
     return false;
   }
 
-  WebSession *slot = nullptr;
   unsigned long now = millis();
+  WebSession *slot = nullptr;
   for (size_t i = 0; i < MAX_WEB_SESSIONS; ++i) {
     if (!sessions[i].active) {
       slot = &sessions[i];
@@ -223,6 +247,13 @@ bool createSession(char *tokenOut, size_t tokenLen, char *csrfOut,
       slot = &sessions[i];
       break;
     }
+  }
+
+  // Politica de sesion unica: expulsa la sesion anterior si esta activa.
+  if (slot == nullptr && MAX_WEB_SESSIONS == 1) {
+    sysLogInfo("Expulsando sesion anterior por nueva autenticacion");
+    invalidateAllSessions();
+    slot = &sessions[0];
   }
 
   if (slot == nullptr) {

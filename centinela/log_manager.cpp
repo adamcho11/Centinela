@@ -167,7 +167,17 @@ void logsToJson(String &output) {
     output += ",\"level\":\"";
     output += logLevelText(e.level);
     output += "\",\"msg\":\"";
-    output += e.message;
+    for (size_t j = 0; j < strlen(e.message); ++j) {
+      char c = e.message[j];
+      if (c == '\\' || c == '"') {
+        output += '\\';
+        output += c;
+      } else if (static_cast<unsigned char>(c) < 0x20) {
+        output += ' ';
+      } else {
+        output += c;
+      }
+    }
     output += "\"";
     if (e.repeatCount > 1) {
       output += ",\"repeat\":";

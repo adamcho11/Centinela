@@ -38,9 +38,10 @@ void setup() {
     sysLogInfo("Configuracion cargada desde NVS");
   }
 
-  char defaultPass[32];
-  getDefaultPassword(defaultPass, sizeof(defaultPass));
-  sysLogf(LogLevel::INFO, "Contrasena por defecto: %s", defaultPass);
+  if (isDefaultPasswordActive()) {
+    sysLogWarn(
+        "La contrasena por defecto sigue activa; cambiala desde el panel");
+  }
 
   sysLogInfo("Fase 1: base del firmware lista");
 

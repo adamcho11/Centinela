@@ -19,6 +19,17 @@ struct LoginLockout {
 
 static LoginLockout lockout = {0, 0};
 
+static bool constantTimeEqualsFixed(const char *a, const char *b, size_t len) {
+  if (a == nullptr || b == nullptr) {
+    return false;
+  }
+  uint8_t diff = 0;
+  for (size_t i = 0; i < len; ++i) {
+    diff |= static_cast<uint8_t>(a[i] ^ b[i]);
+  }
+  return diff == 0;
+}
+
 static bool constantTimeEquals(const char *a, const char *b) {
   if (a == nullptr || b == nullptr) {
     return false;
@@ -28,11 +39,7 @@ static bool constantTimeEquals(const char *a, const char *b) {
   if (lenA != lenB) {
     return false;
   }
-  uint8_t diff = 0;
-  for (size_t i = 0; i < lenA; ++i) {
-    diff |= static_cast<uint8_t>(a[i] ^ b[i]);
-  }
-  return diff == 0;
+  return constantTimeEqualsFixed(a, b, lenA);
 }
 
 static void bytesToHex(const uint8_t *in, size_t len, char *out,
@@ -145,7 +152,11 @@ bool checkPassword(const char *pass) {
     return false;
   }
 
-  return constantTimeEquals(hash, config.loginHash);
+  // Un hash SHA-256 en hex tiene exactamente 64 caracteres.
+  if (hash[64] != '\0' || config.loginHash[64] != '\0') {
+    return false;
+  }
+  return constantTimeEqualsFixed(hash, config.loginHash, 64);
 }
 
 bool authenticate(const char *user, const char *pass) {

@@ -22,6 +22,9 @@ out/
 # Logs locales
 *.log
 
+# Configuracion de agentes de OpenCode
+.opencode/
+
 # Copias de seguror manual
 backup/
 backups/

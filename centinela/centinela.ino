@@ -10,7 +10,9 @@
 #include "core/config_manager.h"
 #include "core/log_manager.h"
 #include "core/sd_manager.h"
+#include "core/stream_manager.h"
 #include "core/system_core.h"
+#include "core/web_server.h"
 #include "core/wifi_manager.h"
 #include "version.h"
 
@@ -61,14 +63,21 @@ void setup() {
   // Fase 3: autenticacion y sesiones.
   initAuthManager();
 
+  // Fase 4: streaming MJPEG y servidor web.
+  if (!initStreamManager()) {
+    sysLogError("No se pudo inicializar el streaming");
+  }
+  if (!initWebServer()) {
+    sysLogError("No se pudo inicializar el servidor web");
+  }
+
   sysLogInfo("Fase 2: hardware base listo");
   sysLogInfo("Fase 3: autenticacion y sesiones lista");
+  sysLogInfo("Fase 4: streaming y servidor web listos");
 }
 
 void loop() {
   feedWatchdog();
   loopWiFi();
-
-  // Fases posteriores añadiran: streaming, grabacion, servidor web.
   delay(100);
 }

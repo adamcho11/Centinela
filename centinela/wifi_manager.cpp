@@ -18,6 +18,7 @@
 
 #include <ESPmDNS.h>
 #include <WiFi.h>
+#include <esp_mac.h>
 
 static WiFiMode currentMode = WiFiMode::NONE;
 static unsigned long lastReconnectAttempt = 0;
@@ -28,7 +29,7 @@ void getMacSuffix(char *out, size_t outLen) {
     return;
   }
   uint8_t mac[6];
-  WiFi.macAddress(mac);
+  esp_read_mac(mac, ESP_MAC_WIFI_STA);
   snprintf(out, outLen, "%02X%02X", mac[4], mac[5]);
 }
 

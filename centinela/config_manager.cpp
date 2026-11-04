@@ -7,6 +7,7 @@
 
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp_mac.h>
 
 static Preferences prefs;
 
@@ -35,7 +36,7 @@ void getDefaultPassword(char *out, size_t outLen) {
     return;
   }
   uint8_t mac[6];
-  WiFi.macAddress(mac);
+  esp_read_mac(mac, ESP_MAC_WIFI_STA);
   snprintf(out, outLen, "centinela-%02X%02X", mac[4], mac[5]);
 }
 

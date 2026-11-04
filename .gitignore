@@ -29,3 +29,4 @@ out/
 backup/
 backups/
 cookies.txt
+*.har

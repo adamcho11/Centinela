@@ -39,6 +39,22 @@ void feedWatchdog() {
   }
 }
 
+bool registerTaskForWatchdog() {
+  if (!watchdogEnabled) {
+    return false;
+  }
+  esp_err_t err = esp_task_wdt_add(nullptr);
+  return err == ESP_OK || err == ESP_ERR_INVALID_STATE;
+}
+
+bool unregisterTaskFromWatchdog() {
+  if (!watchdogEnabled) {
+    return false;
+  }
+  esp_err_t err = esp_task_wdt_delete(nullptr);
+  return err == ESP_OK || err == ESP_ERR_INVALID_STATE;
+}
+
 uint64_t getUptimeMs() {
   unsigned long now = millis();
   if (now < bootMillis) {

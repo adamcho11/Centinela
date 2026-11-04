@@ -210,8 +210,11 @@ static bool sendFrameToClient(WiFiClient &client, uint32_t seq, size_t len,
 // Tarea de cliente de streaming
 // ---------------------------------------------------------------------------
 static void streamClientTask(void *parameter) {
+  registerTaskForWatchdog();
+
   int slotIndex = reinterpret_cast<intptr_t>(parameter);
   if (slotIndex < 0 || slotIndex >= MAX_STREAM_CLIENTS) {
+    unregisterTaskFromWatchdog();
     vTaskDelete(nullptr);
     return;
   }
@@ -273,6 +276,7 @@ static void streamClientTask(void *parameter) {
   sc->task = nullptr;
 
   sysLogf(LogLevel::INFO, "Cliente de stream %d desconectado", slotIndex);
+  unregisterTaskFromWatchdog();
   vTaskDelete(nullptr);
 }
 
@@ -281,6 +285,7 @@ static void streamClientTask(void *parameter) {
 // ---------------------------------------------------------------------------
 void streamAcceptTask(void *parameter) {
   (void)parameter;
+  registerTaskForWatchdog();
 
   while (managerRunning) {
     feedWatchdog();
@@ -342,6 +347,7 @@ void streamAcceptTask(void *parameter) {
     }
   }
 
+  unregisterTaskFromWatchdog();
   vTaskDelete(nullptr);
 }
 
@@ -350,6 +356,7 @@ void streamAcceptTask(void *parameter) {
 // ---------------------------------------------------------------------------
 void cameraProducerTask(void *parameter) {
   (void)parameter;
+  registerTaskForWatchdog();
 
   while (managerRunning) {
     feedWatchdog();
@@ -390,6 +397,7 @@ void cameraProducerTask(void *parameter) {
     delay(frameDelayMs);
   }
 
+  unregisterTaskFromWatchdog();
   vTaskDelete(nullptr);
 }
 

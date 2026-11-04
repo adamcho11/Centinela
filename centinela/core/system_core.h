@@ -12,8 +12,14 @@
 // Inicializa el watchdog de tareas con el timeout configurado.
 bool initWatchdog();
 
-// Alimenta el watchdog. Debe llamarse periodicamente desde el loop principal.
+// Alimenta el watchdog. Debe llamarse periodicamente desde tareas registradas.
 void feedWatchdog();
+
+// Registra la tarea actual en el Task Watchdog Timer.
+bool registerTaskForWatchdog();
+
+// Desregistra la tarea actual del Task Watchdog Timer.
+bool unregisterTaskFromWatchdog();
 
 // Tiempo transcurrido desde el arranque en milisegundos.
 uint64_t getUptimeMs();

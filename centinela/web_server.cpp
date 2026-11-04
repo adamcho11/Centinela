@@ -330,11 +330,13 @@ bool initWebServer() {
 
 void webServerTask(void *parameter) {
   (void)parameter;
+  registerTaskForWatchdog();
   while (webServerRunning) {
     feedWatchdog();
     server.handleClient();
     delay(2);
   }
+  unregisterTaskFromWatchdog();
   vTaskDelete(nullptr);
 }
 

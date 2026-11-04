@@ -119,15 +119,37 @@ static void handleLoginGet() {
   server.send(200, "text/html", LOGIN_HTML);
 }
 
+static bool isAjaxRequest() {
+  if (server.hasHeader("X-Requested-With")) {
+    String value = server.header("X-Requested-With");
+    if (value.equalsIgnoreCase("XMLHttpRequest")) {
+      return true;
+    }
+  }
+  if (server.hasHeader("Accept")) {
+    String value = server.header("Accept");
+    if (value.indexOf("application/json") >= 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 static void handleLoginPost() {
+  bool ajax = isAjaxRequest();
+
   if (server.hasArg("username") && server.hasArg("password")) {
     String user = server.arg("username");
     String pass = server.arg("password");
 
     if (isLoginLockedOut()) {
-      sendSecurityHeaders();
-      server.sendHeader("Location", "/login?error=2");
-      server.send(302, "text/plain", "");
+      if (ajax) {
+        sendJson(429, "{\"success\":false,\"error\":\"locked\"}");
+      } else {
+        sendSecurityHeaders();
+        server.sendHeader("Location", "/login?error=2");
+        server.send(302, "text/plain", "");
+      }
       return;
     }
 
@@ -136,17 +158,25 @@ static void handleLoginPost() {
       char csrf[(CSRF_TOKEN_BYTES * 2) + 1];
       if (createSession(token, sizeof(token), csrf, sizeof(csrf))) {
         setSessionCookie(token);
-        sendSecurityHeaders();
-        server.sendHeader("Location", "/");
-        server.send(302, "text/plain", "");
+        if (ajax) {
+          sendJson(200, "{\"success\":true,\"csrf\":\"" + String(csrf) + "\"}");
+        } else {
+          sendSecurityHeaders();
+          server.sendHeader("Location", "/");
+          server.send(302, "text/plain", "");
+        }
         return;
       }
     }
   }
 
-  sendSecurityHeaders();
-  server.sendHeader("Location", "/login?error=1");
-  server.send(302, "text/plain", "");
+  if (ajax) {
+    sendJson(401, "{\"success\":false,\"error\":\"invalid\"}");
+  } else {
+    sendSecurityHeaders();
+    server.sendHeader("Location", "/login?error=1");
+    server.send(302, "text/plain", "");
+  }
 }
 
 static void handleLogout() {

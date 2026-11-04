@@ -139,15 +139,45 @@ const char SCRIPTS_JS[] PROGMEM = R"rawliteral(
   function setupLogin() {
     const form = document.getElementById('login-form');
     if (!form) return;
+
     const params = new URLSearchParams(window.location.search);
     const error = params.get('error');
     if (error === '1') {
       show('error', true);
     } else if (error === '2') {
       const errEl = document.getElementById('error');
-      if (errEl) errEl.textContent = 'Demasiados intentos fallidos. Espera 5 minutos.';
+      if (errEl) {
+        errEl.textContent =
+            'Demasiados intentos fallidos. Espera 5 minutos.';
+      }
       show('error', true);
     }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+
+      const body = new URLSearchParams(new FormData(form));
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          body: body,
+          credentials: 'same-origin',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          window.location.href = '/';
+          return;
+        }
+        show('error', true);
+      } catch (err) {
+        show('error', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
   }
 
   function setupPanel() {

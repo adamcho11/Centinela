@@ -23,7 +23,6 @@ const char LOGIN_HTML[] PROGMEM = R"rawliteral(
       <h1>Centinela Vigía</h1>
       <p class="subtitle">Inicio de sesión</p>
       <form id="login-form" method="POST" action="/login">
-        <input type="hidden" name="ajax" value="1">
         <label for="username">Usuario</label>
         <input type="text" id="username" name="username" value="admin" autocomplete="username" required>
         <label for="password">Contraseña</label>

@@ -153,29 +153,11 @@ const char SCRIPTS_JS[] PROGMEM = R"rawliteral(
       show('error', true);
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    form.addEventListener('submit', () => {
       const btn = form.querySelector('button[type="submit"]');
-      if (btn) btn.disabled = true;
-
-      const body = new URLSearchParams(new FormData(form));
-      try {
-        const res = await fetch('/login', {
-          method: 'POST',
-          body: body,
-          credentials: 'same-origin',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.success) {
-          window.location.href = '/';
-          return;
-        }
-        show('error', true);
-      } catch (err) {
-        show('error', true);
-      } finally {
-        if (btn) btn.disabled = false;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Ingresando...';
       }
     });
   }

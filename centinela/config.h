@@ -13,8 +13,8 @@
 // ---------------------------------------------------------------------------
 #define CENTINELA_VERSION_MAJOR 0
 #define CENTINELA_VERSION_MINOR 4
-#define CENTINELA_VERSION_PATCH 1
-#define CENTINELA_VERSION_STRING "0.4.1"
+#define CENTINELA_VERSION_PATCH 2
+#define CENTINELA_VERSION_STRING "0.4.2"
 
 // ---------------------------------------------------------------------------
 // Hardware

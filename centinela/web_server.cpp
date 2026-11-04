@@ -122,7 +122,7 @@ static void handleLoginGet() {
 static bool isAjaxRequest() {
   if (server.hasHeader("X-Requested-With")) {
     String value = server.header("X-Requested-With");
-    if (value.equalsIgnoreCase("XMLHttpRequest")) {
+    if (value.indexOf("XMLHttpRequest") >= 0) {
       return true;
     }
   }
@@ -131,6 +131,9 @@ static bool isAjaxRequest() {
     if (value.indexOf("application/json") >= 0) {
       return true;
     }
+  }
+  if (server.hasArg("ajax") && server.arg("ajax") == "1") {
+    return true;
   }
   return false;
 }

@@ -126,7 +126,8 @@ static void handleLoginPost() {
 
     if (isLoginLockedOut()) {
       sendSecurityHeaders();
-      server.send(429, "text/plain", "Demasiados intentos fallidos");
+      server.sendHeader("Location", "/login?error=2");
+      server.send(302, "text/plain", "");
       return;
     }
 
@@ -135,15 +136,17 @@ static void handleLoginPost() {
       char csrf[(CSRF_TOKEN_BYTES * 2) + 1];
       if (createSession(token, sizeof(token), csrf, sizeof(csrf))) {
         setSessionCookie(token);
-        sendJson(200, "{\"success\":true,\"csrf\":\"" + String(csrf) + "\"}");
+        sendSecurityHeaders();
+        server.sendHeader("Location", "/");
+        server.send(302, "text/plain", "");
         return;
       }
     }
   }
 
   sendSecurityHeaders();
-  server.send(302, "text/plain", "");
   server.sendHeader("Location", "/login?error=1");
+  server.send(302, "text/plain", "");
 }
 
 static void handleLogout() {
@@ -164,7 +167,8 @@ static void handleLogout() {
   }
   clearSessionCookie();
   sendSecurityHeaders();
-  server.send(200, "text/plain", "OK");
+  server.sendHeader("Location", "/login");
+  server.send(302, "text/plain", "");
 }
 
 static void handleRoot() {

@@ -30,3 +30,4 @@ backup/
 backups/
 cookies.txt
 *.har
+*.pdf

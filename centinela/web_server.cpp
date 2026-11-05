@@ -137,8 +137,10 @@ static void handleLoginPost() {
       if (createSession(token, sizeof(token), csrf, sizeof(csrf))) {
         setSessionCookie(token);
         sendSecurityHeaders();
-        server.sendHeader("Location", "/");
-        server.send(302, "text/plain", "");
+        server.send(200, "text/html",
+                     "<!DOCTYPE html><html><head><meta http-equiv=\"refresh\" "
+                     "content=\"0; url=/\"><script>window.location.replace('/');"
+                     "</script></head><body>Redirigiendo...</body></html>");
         return;
       }
     }

@@ -310,6 +310,13 @@ bool initWebServer() {
     return true;
   }
 
+  // WebServer de Arduino-ESP32 solo expone los headers registrados aqui.
+  // Sin esto, server.header("Cookie") siempre devuelve vacio y la
+  // autenticacion por cookie falla en todos los endpoints.
+  const char *headerKeys[] = {"Cookie", "X-CSRF-Token",     "Origin",
+                              "Host",   "X-Requested-With", "Accept"};
+  server.collectHeaders(headerKeys, sizeof(headerKeys) / sizeof(headerKeys[0]));
+
   server.on("/login", HTTP_GET, handleLoginGet);
   server.on("/login", HTTP_POST, handleLoginPost);
   server.on("/logout", HTTP_POST, handleLogout);

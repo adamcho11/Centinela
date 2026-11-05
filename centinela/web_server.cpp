@@ -115,6 +115,12 @@ static void sendJson(int code, const String &body) {
 // Handlers
 // ---------------------------------------------------------------------------
 static void handleLoginGet() {
+  if (isAuthenticated()) {
+    sendSecurityHeaders();
+    server.sendHeader("Location", "/");
+    server.send(302, "text/plain", "");
+    return;
+  }
   sendSecurityHeaders();
   server.send(200, "text/html", LOGIN_HTML);
 }

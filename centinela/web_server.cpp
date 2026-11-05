@@ -41,14 +41,14 @@ static void sendSecurityHeaders() {
 // ---------------------------------------------------------------------------
 static void setSessionCookie(const char *token) {
   String cookie = String(SESSION_COOKIE_NAME) + "=" + token +
-                  "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" +
+                  "; Path=/; HttpOnly; Max-Age=" +
                   String(SESSION_TIMEOUT_MS / 1000);
   server.sendHeader("Set-Cookie", cookie);
 }
 
 static void clearSessionCookie() {
   String cookie = String(SESSION_COOKIE_NAME) +
-                  "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+                  "=; Path=/; HttpOnly; Max-Age=0";
   server.sendHeader("Set-Cookie", cookie);
 }
 

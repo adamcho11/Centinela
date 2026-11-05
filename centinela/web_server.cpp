@@ -34,6 +34,7 @@ static void sendSecurityHeaders() {
   server.sendHeader("Cache-Control", "no-store");
   server.sendHeader("Content-Security-Policy",
                     "default-src 'self'; frame-ancestors 'none'");
+  server.sendHeader("X-Centinela-Version", CENTINELA_VERSION_STRING);
 }
 
 // ---------------------------------------------------------------------------

@@ -32,8 +32,11 @@ static void sendSecurityHeaders() {
   server.sendHeader("Permissions-Policy",
                     "camera=(), microphone=(), geolocation=()");
   server.sendHeader("Cache-Control", "no-store");
-  server.sendHeader("Content-Security-Policy",
-                    "default-src 'self'; frame-ancestors 'none'");
+  // 'self' solo cubre el puerto 80; el stream MJPEG vive en el puerto 81,
+  // por lo que img-src debe listar ese origen de forma explicita.
+  String csp = "default-src 'self'; img-src 'self' http://" + getIpAddress() +
+               ":81; frame-ancestors 'none'";
+  server.sendHeader("Content-Security-Policy", csp);
   server.sendHeader("X-Centinela-Version", CENTINELA_VERSION_STRING);
 }
 

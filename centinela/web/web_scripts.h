@@ -163,6 +163,9 @@ const char SCRIPTS_JS[] PROGMEM = R"rawliteral(
   }
 
   function setupPanel() {
+    if (window.location.pathname === '/login') {
+      history.replaceState(null, '', '/');
+    }
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) logoutBtn.addEventListener('click', logout);
 

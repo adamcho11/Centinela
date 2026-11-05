@@ -40,15 +40,15 @@ static void sendSecurityHeaders() {
 // Cookie de sesion
 // ---------------------------------------------------------------------------
 static void setSessionCookie(const char *token) {
-  String cookie = String(SESSION_COOKIE_NAME) + "=" + token +
-                  "; Path=/; HttpOnly; Max-Age=" +
-                  String(SESSION_TIMEOUT_MS / 1000);
+  String cookie =
+      String(SESSION_COOKIE_NAME) + "=" + token +
+      "; Path=/; HttpOnly; Max-Age=" + String(SESSION_TIMEOUT_MS / 1000);
   server.sendHeader("Set-Cookie", cookie);
 }
 
 static void clearSessionCookie() {
-  String cookie = String(SESSION_COOKIE_NAME) +
-                  "=; Path=/; HttpOnly; Max-Age=0";
+  String cookie =
+      String(SESSION_COOKIE_NAME) + "=; Path=/; HttpOnly; Max-Age=0";
   server.sendHeader("Set-Cookie", cookie);
 }
 
@@ -143,10 +143,7 @@ static void handleLoginPost() {
       if (createSession(token, sizeof(token), csrf, sizeof(csrf))) {
         setSessionCookie(token);
         sendSecurityHeaders();
-        server.send(200, "text/html",
-                     "<!DOCTYPE html><html><head><meta http-equiv=\"refresh\" "
-                     "content=\"0; url=/\"><script>window.location.replace('/');"
-                     "</script></head><body>Redirigiendo...</body></html>");
+        server.send(200, "text/html", APP_HTML);
         return;
       }
     }
